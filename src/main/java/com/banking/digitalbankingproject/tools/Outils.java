@@ -8,6 +8,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.net.URL;
 
 public class Outils {
 
@@ -16,14 +17,21 @@ public class Outils {
     }
 
     private void loadPage(ActionEvent event, String title, String url) throws IOException{
-        ((Node) event.getSource()).getScene().getWindow().hide();
-        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(url));
+        URL resource = getClass().getResource(url);
+        if (resource == null) {
+            throw new IOException("FXML introuvable: " + url);
+        }
+
+        FXMLLoader fxmlLoader = new FXMLLoader(resource);
         Parent root = fxmlLoader.load();
+
         Scene scene = new Scene(root);
         Stage stage = new Stage();
         stage.setScene(scene);
         stage.setTitle(title);
         stage.show();
+
+        ((Node) event.getSource()).getScene().getWindow().hide();
     }
 
     public static void load(ActionEvent event, String title, String url) throws IOException{

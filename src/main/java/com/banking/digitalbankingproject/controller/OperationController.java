@@ -16,8 +16,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
-import tray.notification.NotificationType;
-import tray.notification.TrayNotification;
 
 import java.io.IOException;
 import java.net.URL;
@@ -76,7 +74,7 @@ public class OperationController implements Initializable {
             compteDestVirementComboBox.setItems(comptes);
 
         } catch (SQLException e) {
-            showNotification("Erreur", "Impossible de charger les comptes : " + e.getMessage(), NotificationType.ERROR);
+            showNotification("Erreur", "Impossible de charger les comptes : " + e.getMessage(), "ERROR");
         }
     }
 
@@ -99,12 +97,12 @@ public class OperationController implements Initializable {
     }
 
 
-    private void showNotification(String title, String message, NotificationType type) {
-        TrayNotification tray = new TrayNotification();
-        tray.setTitle(title);
-        tray.setMessage(message);
-        tray.setNotificationType(type);
-        tray.showAndDismiss(javafx.util.Duration.seconds(3));
+    private void showNotification(String title, String message, String type) {
+        Alert alert = new Alert(type.equals("SUCCESS") ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(title);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     @FXML
@@ -123,18 +121,18 @@ public class OperationController implements Initializable {
             String compteNumero = compteSourceDepotRetraitComboBox.getValue();
 
             if (montant <= 0 || compteNumero == null) {
-                showNotification("Erreur", "Montant invalide ou compte non sélectionné !", NotificationType.ERROR);
+                showNotification("Erreur", "Montant invalide ou compte non sélectionné !", "ERROR");
                 return;
             }
 
             int compteId = getCompteIdByNumero(compteNumero);
             if (compteId == -1) {
-                showNotification("Erreur", "Compte introuvable !", NotificationType.ERROR);
+                showNotification("Erreur", "Compte introuvable !", "ERROR");
                 return;
             }
 
             if (type.equals("RETRAIT") && !verifierSoldeSuffisant(compteId, montant)) {
-                showNotification("Erreur", "Fonds insuffisants !", NotificationType.ERROR);
+                showNotification("Erreur", "Fonds insuffisants !", "ERROR");
                 return;
             }
 
@@ -148,14 +146,14 @@ public class OperationController implements Initializable {
 
             if (rowsUpdated > 0) {
                 enregistrerOperation(type, montant, compteId);
-                showNotification("Succès", type + " effectué !", NotificationType.SUCCESS);
+                showNotification("Succès", type + " effectué !", "SUCCESS");
                 montantDepotRetraitField.clear();
                 loadHistorique();
             }
         } catch (NumberFormatException e) {
-            showNotification("Erreur", "Veuillez entrer un montant valide !", NotificationType.ERROR);
+            showNotification("Erreur", "Veuillez entrer un montant valide !", "ERROR");
         } catch (SQLException e) {
-            showNotification("Erreur SQL", "Erreur lors du " + type + " : " + e.getMessage(), NotificationType.ERROR);
+            showNotification("Erreur SQL", "Erreur lors du " + type + " : " + e.getMessage(), "ERROR");
         }
     }
 
@@ -167,19 +165,19 @@ public class OperationController implements Initializable {
             String destNumero = compteDestVirementComboBox.getValue();
 
             if (montant <= 0 || sourceNumero == null || destNumero == null || sourceNumero.equals(destNumero)) {
-                showNotification("Erreur", "Montant invalide ou comptes incorrects !", NotificationType.ERROR);
+                showNotification("Erreur", "Montant invalide ou comptes incorrects !", "ERROR");
                 return;
             }
 
             int compteSourceId = getCompteIdByNumero(sourceNumero);
             int compteDestId = getCompteIdByNumero(destNumero);
             if (compteSourceId == -1 || compteDestId == -1) {
-                showNotification("Erreur", "Compte(s) introuvable(s) !", NotificationType.ERROR);
+                showNotification("Erreur", "Compte(s) introuvable(s) !", "ERROR");
                 return;
             }
 
             if (!verifierSoldeSuffisant(compteSourceId, montant)) {
-                showNotification("Erreur", "Fonds insuffisants !", NotificationType.ERROR);
+                showNotification("Erreur", "Fonds insuffisants !", "ERROR");
                 return;
             }
 
@@ -195,13 +193,13 @@ public class OperationController implements Initializable {
 
             enregistrerOperation("VIREMENT", montant, compteSourceId);
             enregistrerOperation("VIREMENT_REÇU", montant, compteDestId);
-            showNotification("Succès", "Virement effectué !", NotificationType.SUCCESS);
+            showNotification("Succès", "Virement effectué !", "SUCCESS");
             montantVirementField.clear();
             loadHistorique();
         } catch (NumberFormatException e) {
-            showNotification("Erreur", "Veuillez entrer un montant valide !", NotificationType.ERROR);
+            showNotification("Erreur", "Veuillez entrer un montant valide !", "ERROR");
         } catch (SQLException e) {
-            showNotification("Erreur SQL", "Erreur lors du virement : " + e.getMessage(), NotificationType.ERROR);
+            showNotification("Erreur SQL", "Erreur lors du virement : " + e.getMessage(), "ERROR");
         }
     }
 
@@ -235,12 +233,12 @@ public class OperationController implements Initializable {
         try {
             String compteNumero = compteSourceDepotRetraitComboBox.getValue(); // Exemple
             if (compteNumero == null) {
-                showNotification( "Attention", "Sélectionnez un compte d'abord !",NotificationType.ERROR);
+                showNotification( "Attention", "Sélectionnez un compte d'abord !","ERROR");
                 return;
             }
             int compteId = getCompteIdByNumero(compteNumero);
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/banking/digitalbankingproject/fxml/Historique.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/Historique.fxml"));
             Parent root = loader.load();
             HistoriqueController controller = loader.getController();
             controller.setCompteId(compteId); // Passe le compteId
@@ -250,7 +248,7 @@ public class OperationController implements Initializable {
             stage.setTitle("Historique des Transactions");
             stage.show();
         } catch (IOException | SQLException e) {
-            showNotification( "Erreur", "Impossible d'ouvrir l'historique : " + e.getMessage(),NotificationType.ERROR);
+            showNotification( "Erreur", "Impossible d'ouvrir l'historique : " + e.getMessage(),"ERROR");
         }
     }
     public void retourAccueil(ActionEvent actionEvent) {
@@ -261,7 +259,7 @@ public class OperationController implements Initializable {
             stage.setScene(new Scene(root));
         } catch (IOException e) {
             e.printStackTrace();
-            showNotification(  "Erreur", "Impossible d'ouvrir la liste des clients !",NotificationType.ERROR);
+            showNotification(  "Erreur", "Impossible d'ouvrir la liste des clients !","ERROR");
         }
     }
 }

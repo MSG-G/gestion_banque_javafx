@@ -37,7 +37,8 @@ public class UserController {
                     Outils.load(event, "Bienvenue à Digital Banking", "/fxml/accueil.fxml");
                 }
             }catch (Exception e) {
-                System.out.println(e);
+                e.printStackTrace();
+                Notification.NotifError("Error", "Impossible d'ouvrir le dashboard : " + e.getMessage());
             }
         }
     }

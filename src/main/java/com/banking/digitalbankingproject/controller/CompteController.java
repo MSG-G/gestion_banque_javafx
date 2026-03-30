@@ -16,8 +16,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
-import tray.notification.NotificationType;
-import tray.notification.TrayNotification;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.io.IOException;
@@ -156,7 +154,7 @@ public class CompteController implements Initializable {
             return;
         }
         if (clientHasCompte(client.getId())) {
-            showNotification("Compte existant", "Ce client a déjà un compte", NotificationType.WARNING);
+            showNotification("Compte existant", "Ce client a déjà un compte", "WARNING");
             return;
         }
 
@@ -242,7 +240,7 @@ public class CompteController implements Initializable {
         String soldeFormate = format.format(compteSelectionne.getBalance());
 
         showAlert(Alert.AlertType.INFORMATION, "Solde du compte",
-                "Le solde du compte " + compteSelectionne.getNumero() + " est de " + soldeFormate + " €.");
+                "Le solde du compte " + compteSelectionne.getNumero() + " est de " + soldeFormate + " fcfa.");
     }
 
     @FXML
@@ -345,18 +343,18 @@ public class CompteController implements Initializable {
             rs.close();
             return exists;
         } catch (SQLException e) {
-            showNotification("Erreur", "Impossible de vérifier les comptes existants", NotificationType.ERROR);
+            showNotification("Erreur", "Impossible de vérifier les comptes existants", "ERROR");
         } finally {
             db.closeConnection();
         }
         return false;
     }
-    private void showNotification(String title, String message, NotificationType type) {
-        TrayNotification tray = new TrayNotification();
-        tray.setTitle(title);
-        tray.setMessage(message);
-        tray.setNotificationType(type);
-        tray.showAndDismiss(javafx.util.Duration.seconds(3));
+    private void showNotification(String title, String message, String type) {
+        Alert alert = new Alert(type.equals("SUCCESS") ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(title);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
     @FXML
     private Button retourAccueilButton, retourClientsButton;

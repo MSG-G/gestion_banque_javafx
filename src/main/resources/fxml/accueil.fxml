@@ -37,7 +37,7 @@
             <Label fx:id="lblTotalComptes" layoutX="20" layoutY="70" style="-fx-font-size: 16px; -fx-text-fill: #34495E;" text="Comptes: 0" />
             <Label fx:id="lblTotalOperations" layoutX="20" layoutY="100" style="-fx-font-size: 16px; -fx-text-fill: #34495E;" text="Opérations: 0" />
             <Label fx:id="lblTotalDepots" layoutX="20" layoutY="130" style="-fx-font-size: 16px; -fx-text-fill: #27AE60;" text="Total Dépôts: 0 FCFA" />
-            <Label fx:id="lblTotalRetraits" layoutX="20" layoutY="160" style="-fx-font-size: 16px; -fx-text-fill: #E74C3C;" text="Total Retraits: 0 €" />
+            <Label fx:id="lblTotalRetraits" layoutX="20" layoutY="160" style="-fx-font-size: 16px; -fx-text-fill: #E74C3C;" text="Total Retraits: 0 fcfa" />
             <Label fx:id="lblSoldeGlobal" layoutX="20" layoutY="190" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2980B9;" text="Solde Global: 0 FCFA" />
             <Label fx:id="lblTotalVirements" layoutX="20" layoutY="220" style="-fx-font-size: 16px; -fx-text-fill: #8E44AD;" text="Virements: 0" />
 

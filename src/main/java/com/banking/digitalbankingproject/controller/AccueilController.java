@@ -78,7 +78,7 @@ public class AccueilController {
             String sqlClients = "SELECT COUNT(*) FROM clients";
             db.initPrepar(sqlClients);
             ResultSet rs = db.executeSelect();
-            if (rs.next()) {
+            if (rs != null && rs.next()) {
                 lblTotalClients.setText("Clients: " + rs.getInt(1));
             }
 
@@ -86,7 +86,7 @@ public class AccueilController {
             String sqlComptes = "SELECT COUNT(*) FROM comptes";
             db.initPrepar(sqlComptes);
             rs = db.executeSelect();
-            if (rs.next()) {
+            if (rs != null && rs.next()) {
                 lblTotalComptes.setText("Comptes: " + rs.getInt(1));
             }
 
@@ -94,7 +94,7 @@ public class AccueilController {
             String sqlOperations = "SELECT COUNT(*) FROM operations";
             db.initPrepar(sqlOperations);
             rs = db.executeSelect();
-            if (rs.next()) {
+            if (rs != null && rs.next()) {
                 lblTotalOperations.setText("Opérations: " + rs.getInt(1));
             }
 
@@ -102,39 +102,41 @@ public class AccueilController {
             String sqlDepots = "SELECT COALESCE(SUM(amount), 0) FROM operations WHERE type = 'DEPOT'";
             db.initPrepar(sqlDepots);
             rs = db.executeSelect();
-            if (rs.next()) {
+            if (rs != null && rs.next()) {
                 BigDecimal totalDepots = rs.getBigDecimal(1);
-                lblTotalDepots.setText("Total Dépôts: " + df.format(totalDepots) + " €");
+                lblTotalDepots.setText("Total Dépôts: " + df.format(totalDepots) + " fcfa");
             }
 
             // Total des retraits
             String sqlRetraits = "SELECT COALESCE(SUM(amount), 0) FROM operations WHERE type = 'RETRAIT'";
             db.initPrepar(sqlRetraits);
             rs = db.executeSelect();
-            if (rs.next()) {
+            if (rs != null && rs.next()) {
                 BigDecimal totalRetraits = rs.getBigDecimal(1);
-                lblTotalRetraits.setText("Total Retraits: " + df.format(totalRetraits) + " €");
+                lblTotalRetraits.setText("Total Retraits: " + df.format(totalRetraits) + " fcfa");
             }
 
             // Solde global (Somme des soldes des comptes)
             String sqlSolde = "SELECT COALESCE(SUM(balance), 0) FROM comptes";
             db.initPrepar(sqlSolde);
             rs = db.executeSelect();
-            if (rs.next()) {
+            if (rs != null && rs.next()) {
                 BigDecimal soldeGlobal = rs.getBigDecimal(1);
-                lblSoldeGlobal.setText("Solde Global: " + df.format(soldeGlobal) + " €");
+                lblSoldeGlobal.setText("Solde Global: " + df.format(soldeGlobal) + " fcfa");
             }
 
             // Nombre total de virements
             String sqlVirements = "SELECT COUNT(*) FROM operations WHERE type = 'VIREMENT'";
             db.initPrepar(sqlVirements);
             rs = db.executeSelect();
-            if (rs.next()) {
+            if (rs != null && rs.next()) {
                 lblTotalVirements.setText("Virements: " + rs.getInt(1));
             }
 
         } catch (SQLException e) {
             e.printStackTrace();
+        } finally {
+            db.closeConnection();
         }
     }
 

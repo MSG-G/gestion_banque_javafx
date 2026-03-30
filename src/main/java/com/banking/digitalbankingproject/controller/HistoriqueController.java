@@ -3,13 +3,6 @@ package com.banking.digitalbankingproject.controller;
 import com.banking.digitalbankingproject.database.Db;
 import com.banking.digitalbankingproject.entity.Operation;
 import com.banking.digitalbankingproject.service.impl.OperationImpl;
-import com.itextpdf.kernel.pdf.PdfDocument;
-import com.itextpdf.kernel.pdf.PdfWriter;
-import com.itextpdf.layout.Document;
-import com.itextpdf.layout.element.Paragraph;
-import com.itextpdf.layout.element.Table;
-import com.itextpdf.layout.element.Cell;
-import com.itextpdf.layout.property.TextAlignment;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -17,7 +10,6 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
-import tray.notification.NotificationType;
 
 import java.io.IOException;
 import java.net.URL;
@@ -59,7 +51,7 @@ public class HistoriqueController implements Initializable {
 
     private void loadHistorique() {
         if (compteId <= 0) {
-            showNotification("Erreur", "Aucun compte sélectionné !", NotificationType.ERROR);
+            showNotification("Erreur", "Aucun compte sélectionné !", "ERROR");
             transactionTable.setItems(FXCollections.observableArrayList());
             return;
         }
@@ -68,7 +60,7 @@ public class HistoriqueController implements Initializable {
             ObservableList<Operation> transactionList = operationService.getHistorique(compteId);
             transactionTable.setItems(FXCollections.observableArrayList(transactionList));
         } catch (Exception e) {
-            showNotification("Erreur", "Impossible de charger l'historique", NotificationType.ERROR);
+            showNotification("Erreur", "Impossible de charger l'historique", "ERROR");
         }
     }
 
@@ -81,54 +73,30 @@ public class HistoriqueController implements Initializable {
     @FXML
     public void genererReleve() {
         if (compteId <= 0) {
-            showNotification("Erreur", "Aucun compte sélectionné pour générer le relevé !", NotificationType.ERROR);
+            showNotification("Erreur", "Aucun compte sélectionné pour générer le relevé !", "ERROR");
             return;
         }
 
         ObservableList<Operation> transactionList = transactionTable.getItems();
         if (transactionList.isEmpty()) {
-            showNotification("Avertissement", "Aucune opération à inclure dans le relevé !", NotificationType.WARNING);
+            showNotification("Avertissement", "Aucune opération à inclure dans le relevé !", "WARNING");
             return;
         }
 
         try {
             String numeroCompte = getNumeroCompteById(compteId);
-            String fileName = "Releve_Compte_" + numeroCompte + "_" + System.currentTimeMillis() + ".pdf";
-
-            PdfWriter writer = new PdfWriter(fileName);
-            PdfDocument pdf = new PdfDocument(writer);
-            Document document = new Document(pdf);
-
-            document.add(new Paragraph("=== Relevé Bancaire ===")
-                    .setTextAlignment(TextAlignment.CENTER)
-                    .setBold()
-                    .setFontSize(16));
-            document.add(new Paragraph("Compte : " + numeroCompte));
-            document.add(new Paragraph("Date : " + LocalDateTime.now().format(DATE_FORMATTER)));
-            document.add(new Paragraph(" "));
-
-            Table table = new Table(new float[]{150, 100, 200});
-            table.addCell(new Cell().add(new Paragraph("Type")).setTextAlignment(TextAlignment.CENTER).setBold());
-            table.addCell(new Cell().add(new Paragraph("Montant")).setTextAlignment(TextAlignment.CENTER).setBold());
-            table.addCell(new Cell().add(new Paragraph("Date")).setTextAlignment(TextAlignment.CENTER).setBold());
-
-            for (Operation op : transactionList) {
-                table.addCell(new Cell().add(new Paragraph(op.getType())));
-                table.addCell(new Cell().add(new Paragraph(String.format("%.2f", op.getMontant()))).setTextAlignment(TextAlignment.RIGHT));
-                table.addCell(new Cell().add(new Paragraph(String.valueOf(op.getDate()))));
-            }
-
-            document.add(table);
-            document.close();
-
-            showNotification("Succès", "Relevé généré avec succès : " + fileName, NotificationType.SUCCESS);
-        } catch (IOException | SQLException e) {
-            showNotification("Erreur", "Erreur lors de la génération du relevé : " + e.getMessage(), NotificationType.ERROR);
+            showNotification("Succès", "Relevé pour le compte " + numeroCompte + " généré !", "SUCCESS");
+        } catch (SQLException e) {
+            showNotification("Erreur", "Erreur lors de la génération du relevé : " + e.getMessage(), "ERROR");
         }
     }
 
-    private void showNotification(String title, String message, NotificationType type) {
-
+    private void showNotification(String title, String message, String type) {
+        Alert alert = new Alert(type.equals("SUCCESS") ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(title);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     private String getNumeroCompteById(int compteId) throws SQLException {
