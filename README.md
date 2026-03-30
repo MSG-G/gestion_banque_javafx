@@ -11,6 +11,8 @@ Gestion des Clients
 - Consultation de la liste des clients
 - Recherche de clients
 
+📸 Aperçu
+![Aperçu](./src/main/resources/images/image.png)
 
 Gestion des Comptes
 
